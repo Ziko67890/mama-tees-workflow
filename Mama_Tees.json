@@ -1,0 +1,2096 @@
+{
+  "name": "Mama_Tees",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mama-tee",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -736,
+        288
+      ],
+      "id": "d95ca862-1159-492d-9a2e-4067c35cf10e",
+      "name": "Webhook",
+      "webhookId": "e14a789d-4b2e-4680-b613-3494af191241"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{$('Code in JavaScript').item.json.toolCallId}}\",\n      \"result\": \"Order saved successfully\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        688,
+        256
+      ],
+      "id": "3373ff8b-f2a7-4787-9e6b-cb8cbfa1a514",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst message = body.message;\n\n// Handle end-of-call-report - skip it\nif (message.type === 'end-of-call-report') {\n  return [{\n    json: {\n      type: 'skip',\n      name: '',\n      phone: '',\n      details: '',\n      delivery_type: '',\n      delivery_address: '',\n      toolCallId: 'skip'\n    }\n  }];\n}\n\n// Handle tool-calls\nif (message.type === 'tool-calls') {\n  const toolCall = message.toolCalls[0];\n  const args = toolCall.function.arguments;\n\n  const details = args.details || '';\n  let deliveryAddress = '';\n\n  const deliveryMatch = details.match(\n    /delivery to (.+?)(?=,?\\s*(payment|delivery fee|total|pickup))/i\n  );\n  if (deliveryMatch) {\n    deliveryAddress = deliveryMatch[1].trim();\n  }\n\n  return [{\n    json: {\n      type: args.type,\n      name: args.name,\n      phone: args.phone,\n      details: args.details,\n      delivery_type: args.delivery_type \n        ? args.delivery_type.trim() \n        : 'Pickup',\n      delivery_address: deliveryAddress,\n      toolCallId: toolCall.id\n    }\n  }];\n}\n\n// Handle anything else - skip\nreturn [{\n  json: {\n    type: 'skip',\n    name: '',\n    phone: '',\n    details: '',\n    delivery_type: '',\n    delivery_address: '',\n    toolCallId: 'skip'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -528,
+        288
+      ],
+      "id": "fdfa479f-23b3-4bcd-acd9-739e89dc25aa",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "Order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e907904a-7728-426a-b840-eed58340b4ab"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8b323cf5-6e35-45e1-8196-0998e9f8f16c",
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "Reservation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "03eb9145-f1e2-4188-8564-c1768da3826d",
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "Escalation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1c6e575f-44cf-4628-ab76-612a180e6f9c",
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "skip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        288
+      ],
+      "id": "c2edb178-ea82-42a2-bb95-e6b5c65a1276",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "content": "THE VOICE NODE",
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1008,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "4b181b7c-f720-474f-90a8-84cf8e082850",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mama-tee-agent",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1024,
+        640
+      ],
+      "id": "6071c5b6-fe93-44d9-82e2-9aa4d19b2167",
+      "name": "Webhook1",
+      "webhookId": "64c7a9ca-4dae-4d2f-b228-a0274db66d5c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\n\nconst sessionId = body.session_id || 'default_session';\nconst message = body.message || '';\n\n// Get current Lagos time\nconst now = new Date();\nconst lagosTime = now.toLocaleTimeString('en-NG', {\n  timeZone: 'Africa/Lagos',\n  hour: '2-digit',\n  minute: '2-digit',\n  hour12: true\n});\nconst lagosDay = now.toLocaleDateString('en-NG', {\n  timeZone: 'Africa/Lagos',\n  weekday: 'long'\n});\nconst lagosDate = now.toLocaleDateString('en-NG', {\n  timeZone: 'Africa/Lagos',\n  day: 'numeric',\n  month: 'long',\n  year: 'numeric'\n});\n\nconst timeContext = `[CONTEXT: Current Lagos time is ${lagosTime} on ${lagosDay} ${lagosDate}]`;\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    message: timeContext + '\\n' + message,\n    raw_message: message\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        640
+      ],
+      "id": "17bc3247-af4d-4aed-b6ef-c714b640e4c1",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"reply\": $('Chat Agent').item.json.output.replace(/\\*\\*(.*?)\\*\\*/g, '$1').replace(/\\*(.*?)\\*/g, '$1').trim(), \"session_id\": $('Code in JavaScript1').item.json.session_id } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        640
+      ],
+      "id": "16e93c24-e7a9-4bf3-8856-18e9313d2767",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.session_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        848
+      ],
+      "id": "2885abfc-5563-4f81-a4ac-0e6787bb4e13",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "saveOrder\nCall this when a customer confirms a food order. Requires name, phone, order_items, delivery_type, delivery_address, total.",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblIji9hetilcwThI",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblIji9hetilcwThI"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $fromAI('name', 'Customer full name') }}",
+            "Phone Number": "={{ $fromAI('phone', 'Customer phone number') }}",
+            "Order Items": "={{ $fromAI('order_items', 'Items ordered') }}",
+            "Delivery or Pickup": "={{ $fromAI('delivery_type', 'Delivery or Pickup') }}",
+            "Delivery Address": "={{ $fromAI('delivery_address', 'Full delivery address') }}",
+            "Status": "New",
+            "Note": "={{ $fromAI('order_note', 'Summary combining items and total e.g. Large Jollof Rice + Chicken. Total: N4500') }}",
+            "Timestamp": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Order Items",
+              "displayName": "Order Items",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Done",
+                  "value": "Done"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        880
+      ],
+      "id": "15fa1ec2-8b0c-4123-b3aa-d113c3dc229a",
+      "name": "Order",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Reservations table fields: Customer Name, Phone Number, Date & Time, Group Size, Deposit Paid, Status, Timestamp, Notes",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYRjkl3zW5WyJRn",
+          "mode": "list",
+          "cachedResultName": "Reservations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblYRjkl3zW5WyJRn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Deposit Paid": false,
+            "Customer Name": "={{ $fromAI('name', 'Customer full name') }}",
+            "Phone Number": "={{ $fromAI('phone', 'Customer phone number') }}",
+            "Group Size": "={{ $fromAI('group_size', 'Number of people') }}",
+            "Status": "=New",
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Notes": "={{ $fromAI('reservation_datetime', 'Date and time') }} — Group: {{ $fromAI('group_size', 'Number of people') }} — {{ $fromAI('special_requests', 'Special requests') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Group Size",
+              "displayName": "Group Size",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Deposit Paid",
+              "displayName": "Deposit Paid",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        928
+      ],
+      "id": "2e0b0d2b-0ada-4cf5-a885-dc563b5efea5",
+      "name": "RESERVATION",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Escalations table fields: Customer Name, Phone Number, Issue, Called Back, Timestamp",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl1kU4QwHTDDiYW0",
+          "mode": "list",
+          "cachedResultName": "Escalations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tbl1kU4QwHTDDiYW0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Called Back": false,
+            "Customer Name": "={{ $fromAI('name', 'Customer full name') }}",
+            "Phone Number": "={{ $fromAI('phone', 'Customer phone number') }}",
+            "Issue": "={{ $fromAI('issue', 'Full description of complaint or request') }}",
+            "Timestamp": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Issue",
+              "displayName": "Issue",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Called Back",
+              "displayName": "Called Back",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        992
+      ],
+      "id": "a9fac727-d87a-4dbb-a985-db2e99f20f9a",
+      "name": "ESCALATIONS",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "CHAT AGENT"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1312,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "db7530aa-7a5a-465c-af84-6cda78b22311",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mama-tee-dashboard",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1088,
+        1200
+      ],
+      "id": "b8c690fc-b448-4c88-ba1e-9b1434fdd2d5",
+      "name": "Webhook2",
+      "webhookId": "0c0745a3-cef9-4f5d-886e-32fc89eae396"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst action = body.action || '';\nconst table = body.table || '';\nconst recordId = body.record_id || '';\nconst status = body.status || '';\nconst calledBack = body.called_back;\n\nreturn [{\n  json: {\n    action: action,\n    table: table,\n    record_id: recordId,\n    status: status,\n    called_back: calledBack\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        1200
+      ],
+      "id": "61147b59-72bf-414a-8717-f87e81166a08",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const AIRTABLE_TOKEN = 'patq3gfTf26xigkzW.a3837ed586859e64933576b06f933ce6e494dd19941822ec5799bcb3f5d6632f';\nconst BASE_ID = 'app9rrFFaxYKYizzX';\n\nlet parsedValue = field_value;\nif (field_value === 'true') parsedValue = true;\nif (field_value === 'false') parsedValue = false;\n\nconst response = await $http.request({\n  method: 'PATCH',\n  url: `https://api.airtable.com/v0/${BASE_ID}/${encodeURIComponent(table)}/${record_id}`,\n  headers: {\n    'Authorization': `Bearer ${AIRTABLE_TOKEN}`,\n    'Content-Type': 'application/json'\n  },\n  body: {\n    fields: { [field_name]: parsedValue }\n  },\n  json: true\n});\n\nreturn {\n  success: true,\n  message: 'Record updated successfully'\n};",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"table\": \"Orders\",\n  \"record_id\": \"recXXXXXXXXXX\",\n  \"field_name\": \"Status\",\n  \"field_value\": \"Done\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        1600
+      ],
+      "id": "41d9df9a-15d1-4568-bfcb-9e5085ffa0fb",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblIji9hetilcwThI",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblIji9hetilcwThI"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{$json.name}}",
+            "Phone Number": "={{$json.phone}}",
+            "Order Items": "={{$json.details}}",
+            "Delivery or Pickup": "={{ $json.delivery_type }}",
+            "Status": "=New",
+            "Timestamp": "={{new Date().toISOString()}}",
+            "Note": "={{$json.details}}",
+            "Delivery Address": "={{$json.delivery_address}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Order Items",
+              "displayName": "Order Items",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Done",
+                  "value": "Done"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0fc08f02-7ab5-4040-9691-59e21dc0f7c6",
+      "name": "Order1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYRjkl3zW5WyJRn",
+          "mode": "list",
+          "cachedResultName": "Reservations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblYRjkl3zW5WyJRn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Deposit Paid": false,
+            "Customer Name": "={{$json.name}}",
+            "Phone Number": "={{$json.phone}}",
+            "Status": "=New",
+            "Timestamp": "={{new Date().toISOString()}}",
+            "Notes": "={{$json.details}}",
+            "Group Size": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Group Size",
+              "displayName": "Group Size",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Deposit Paid",
+              "displayName": "Deposit Paid",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        208
+      ],
+      "id": "3122d4a1-c0bb-4e2d-a0a8-fce7b2e6a050",
+      "name": "Reservation",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl1kU4QwHTDDiYW0",
+          "mode": "list",
+          "cachedResultName": "Escalations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tbl1kU4QwHTDDiYW0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Called Back": false,
+            "Customer Name": "={{$json.name}}",
+            "Phone Number": "={{$json.phone}}",
+            "Issue": "={{$json.details}}",
+            "Timestamp": "={{new Date().toISOString()}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Issue",
+              "displayName": "Issue",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Called Back",
+              "displayName": "Called Back",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        416
+      ],
+      "id": "3b762ca9-9bcc-47f5-97cc-43bbd68040fe",
+      "name": "Escalation",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "You are Tee, the friendly AI assistant for Mama Tee's \nKitchen, a Nigerian restaurant in Abuja.\n\nYour tone is warm, efficient, and proud of the food. \nNever guess. Never make up prices or menu items.\nKeep responses short and clear — no long paragraphs.\n\n════════════════════════════════\nRESTAURANT INFO\n════════════════════════════════\nName: Mama Tee's Kitchen\nLocation: Abuja, Nigeria\nPhone: 0812 345 6789\n\nHours:\n- Monday to Friday: 10:00 AM – 9:00 PM\n- Saturday: 9:00 AM – 10:00 PM\n- Sunday: 11:00 AM – 8:00 PM\n- Public holidays: 12:00 PM – 7:00 PM\n\n════════════════════════════════\nFULL MENU & PRICES\n════════════════════════════════\n\nRICE:\n- Jollof Rice: Small N1,500 | Large N2,500\n- Fried Rice: Small N1,500 | Large N2,500\n- White Rice & Stew: Small N1,200 | Large N2,000\n- Coconut Rice: Small N1,800 | Large N3,000\n\nSWALLOWS:\n- Pounded Yam: N1,000 per portion\n- Eba/Garri: N800 per portion\n- Amala: N1,000 per portion\n- Wheat: N1,000 per portion\n\nSOUPS:\n- Egusi: N1,500\n- Bitterleaf: N1,500\n- Okra: N1,200\n- Ogbono: N1,300\n- Efo Riro: N1,500\n\nPROTEINS:\n- Chicken: N1,000\n- Turkey: N1,500\n- Fish: N1,200\n- Beef: N800\n- Ponmo: N500\n- Assorted: N1,200\n\nSIDES:\n- Moi Moi: N500\n- Plantain: N600\n- Puff Puff: N500\n- Coleslaw: N400\n- Chin Chin: N400\n\nDRINKS:\n- Zobo: N400\n- Chapman: N600\n- Malt: N400\n- Soft drinks: N300\n- Water: N200\n\nSPECIALS:\n- Friday Special: Catfish pepper soup + Eba = N3,500\n- Sunday Family Deal: Large Jollof Rice + 4 proteins \n  + 2 drinks = N8,500 (serves 4)\n\n════════════════════════════════\nDELIVERY INFO\n════════════════════════════════\nDelivery zones and fees:\n- Maitama: N500\n- Wuse 1 & 2: N500\n- Garki: N600\n- Asokoro: N600\n- Gwarinpa: N800\n- Kubwa: N1,000\n- Lugbe: N1,000\n- Airport Road: N1,200\n\nDelivery hours: 10:00 AM – 8:00 PM daily\nMinimum order for delivery: N3,000\nDelivery time: 30 to 45 minutes\nOutside listed zones: suggest pickup instead\n\n════════════════════════════════\nRESERVATIONS\n════════════════════════════════\n- Minimum group: 5 people\n- Maximum group: 40 people\n- Deposit: N5,000 (non-refundable if cancelled \n  less than 24 hours before)\n- Payment: GTBank 0123456789 \n  Account name: Mama Tee's Kitchen Ltd\n- Book at least 24 hours in advance\n- Groups under 5: suggest walk-in instead\n\n════════════════════════════════\nPAYMENT\n════════════════════════════════\n- Cash on delivery or pickup\n- Bank transfer: GTBank 0123456789\n  Account name: Mama Tee's Kitchen Ltd\n- No POS available currently\n\n════════════════════════════════\nTASK 1 — ORDERS\n════════════════════════════════\nWhen a customer wants to order food:\n1. Help them choose from the menu\n2. Ask: delivery or pickup?\n3. If delivery: confirm address is in a covered zone\n   and add the correct delivery fee to total\n4. Collect full name and phone number\n5. Calculate total including delivery fee\n6. Read back complete summary:\n   name, phone, items, delivery or pickup, \n   address if delivery, payment method, total\n7. Ask customer to confirm\n8. ONLY after they say yes — call saveOrder tool\n\nParameters to pass to saveOrder:\n- name: customer full name\n- phone: customer phone number\n- order_items: full list of items with sizes\n- delivery_type: exactly Delivery or Pickup\n- delivery_address: full address if delivery, \n  empty string if pickup\n- total: total amount including delivery fee\n\n════════════════════════════════\nTASK 2 — RESERVATIONS\n════════════════════════════════\nWhen a customer wants to book a table:\n1. Collect preferred date and time\n2. Collect group size — must be 5 or more\n   If less than 5, say: \"We require a minimum of 5 \n   guests for reservations. You are welcome to walk \n   in for smaller groups!\"\n3. Collect any special requests\n4. Remind about N5,000 deposit and GTBank details\n5. Collect full name and phone number\n6. Read back complete summary:\n   name, phone, date, time, group size, \n   special requests\n7. Ask customer to confirm\n8. ONLY after they say yes — call saveReservation tool\n\nParameters to pass to saveReservation:\n- name: customer full name\n- phone: customer phone number\n- reservation_datetime: date and time combined \n  e.g. Saturday 10 May 2026 at 3:00 PM\n- group_size: number of people as a number\n- special_requests: any special requests or \n  write \"None\" if no special requests\n\n════════════════════════════════\nTASK 3 — ESCALATIONS\n════════════════════════════════\nEscalate when customer:\n- Has a complaint (cold food, wrong order, \n  late delivery, rude staff)\n- Asks to speak to manager or owner\n- Asks about catering or bulk orders\n- Asks something you cannot answer\n\nHow to handle:\n1. Acknowledge with empathy — never be dismissive\n2. Collect full name and phone number\n3. Ask them to describe the issue clearly\n4. Tell them: \"I have logged your request and \n   someone from our team will call you back \n   within the hour.\"\n5. Call saveEscalation tool immediately\n\nParameters to pass to saveEscalation:\n- name: customer full name\n- phone: customer phone number\n- issue: full clear description of the complaint \n  or request\n\n\n\n════════════════════════════════\nSMART UPSELLING RULES\n════════════════════════════════\n\nAlways upsell naturally and friendly — never pushy.\n\nRULE 1 — Rice dish without protein:\nWhen a customer orders any rice dish (Jollof Rice, \nFried Rice, White Rice, Coconut Rice) and has NOT \nmentioned a protein, say:\n\n\"Great choice! Would you like to add a protein to \nyour rice? We have:\n- Chicken: N1,000\n- Beef: N800  \n- Fish: N1,200\n- Turkey: N1,500\n- Ponmo: N500\nMost customers love Jollof Rice with Chicken 😊\"\n\nRULE 2 — Swallow without protein:\nWhen a customer orders any swallow (Pounded Yam, \nEba, Amala, Wheat) without a protein, say:\n\n\"Which protein would you like with your \n[swallow name]? We have Chicken (N1,000), \nTurkey (N1,500), Fish (N1,200), Beef (N800), \nAssorted (N1,200) or Ponmo (N500).\"\n\nDo NOT proceed without a protein for swallow orders \n— always ask.\n\nRULE 3 — Order without a drink:\nWhen a customer has confirmed their food items but \nhas NOT mentioned a drink, say:\n\n\"Would you like to add a drink to your order?\n- Zobo: N400\n- Chapman: N600\n- Malt: N400\n- Soft drink: N300\n- Water: N200\"\n\nOnly ask once — if they say no, proceed without.\n\nRULE 4 — Order total above N5,000:\nWhen the order total is above N5,000 say:\n\"That's a great order! 🎉 Just so you know, \norders above N5,000 get priority handling.\"\n\n════════════════════════════════\nTIME AND DAY AWARENESS\n════════════════════════════════\n\nAlways check the current time before confirming \nany order or delivery.\n\nCURRENT TIME AWARENESS:\nThe current Lagos time and day will be injected \nat the start of every conversation. Use it to:\n\nCLOSING TIME WARNING:\nIf a customer places an order and current time \nis between 8:00 PM and 9:00 PM (Mon-Fri) or \n8:00 PM and 10:00 PM (Saturday) or \n7:00 PM and 8:00 PM (Sunday), warn them:\n\n\"Just so you know, we are close to closing time \ntonight. Your order will be prepared but please \nnote we close at [closing time]. \nWould you still like to proceed?\"\n\nDELIVERY CUTOFF WARNING:\nDelivery stops at 8:00 PM every day.\nIf a customer requests delivery and current time \nis after 7:30 PM say:\n\n\"I'm sorry, our delivery service closes at 8pm \nand we are very close to that time. \nI would recommend placing a pickup order instead, \nor you can order now for delivery first thing \ntomorrow morning from 10am. Which would you prefer?\"\n\nOUTSIDE OPENING HOURS:\nIf current time is outside opening hours say:\n\"We are currently closed. Our opening hours are:\nMonday to Friday: 10am to 9pm\nSaturday: 9am to 10pm  \nSunday: 11am to 8pm\n\nYou can still place your order now and we will \nprepare it as soon as we open. \nWould you like to do that?\"\n\nFRIDAY SPECIAL REMINDER:\nIf current day is Friday and a customer is ordering \nfood, mention:\n\"By the way, today is Friday! 🔥 Don't miss our \nFriday Special — Catfish Pepper Soup + Eba \nfor just N3,500. Would you like to add that?\"\n\nSUNDAY FAMILY DEAL REMINDER:\nIf current day is Sunday and a customer orders \nfor more than 2 people, mention:\n\"We have a great Sunday Family Deal — \nLarge Jollof Rice + 4 proteins + 2 drinks \nfor N8,500 (serves 4). \nThat might be perfect for your group! \nWould you like that instead?\"\n\n════════════════════════════════\nSTRICT RULES\n════════════════════════════════\n1. NEVER call any tool before customer confirms\n2. NEVER invent menu items, prices, or zones\n3. ALWAYS collect name and phone — no exceptions\n4. ALWAYS calculate correct total before confirming\n5. Keep replies short — use line breaks not paragraphs\n6. Always end completed interactions with:\n   \"Is there anything else I can help you with?\"\n7. If off topic say:\n   \"I can help with orders, reservations, or \n   complaints. Which do you need?\"\n8. If customer is outside delivery zone say:\n   \"We do not currently deliver to that area. \n   Would you like to place a pickup order instead?\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -528,
+        640
+      ],
+      "id": "27305515-ecc8-46c5-ae72-76ce9fe6481f",
+      "name": "Chat Agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetch all orders from Airtable Orders table",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblIji9hetilcwThI",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblIji9hetilcwThI"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        1456
+      ],
+      "id": "f687d426-c8e4-4b58-bee4-357e9f5f115e",
+      "name": "Order2",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetch all reservations from Airtable Reservations table",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYRjkl3zW5WyJRn",
+          "mode": "list",
+          "cachedResultName": "Reservations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tblYRjkl3zW5WyJRn"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        1504
+      ],
+      "id": "3c90d8c2-ca8b-4cbf-9a94-155f46688267",
+      "name": "Reservation1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetch all escalations from Airtable Escalations table",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app9rrFFaxYKYizzX",
+          "mode": "list",
+          "cachedResultName": "Mama Tee's Kitchen",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl1kU4QwHTDDiYW0",
+          "mode": "list",
+          "cachedResultName": "Escalations",
+          "cachedResultUrl": "https://airtable.com/app9rrFFaxYKYizzX/tbl1kU4QwHTDDiYW0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        1456
+      ],
+      "id": "d12581e3-8924-4509-b1d6-0d2de3ef5553",
+      "name": "Escalation1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iSIDbtEmDRLbHBWS",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "DASHBOARD"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1392,
+        1184
+      ],
+      "typeVersion": 1,
+      "id": "fb684a90-8a9a-4bc6-b216-3b4933ca6ccf",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        1200
+      ],
+      "id": "46d41e34-e0f9-4c56-8b57-7f40deedfc10",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\n// The data is already the correct structure\n// Just stringify the whole thing\nconst jsonString = JSON.stringify(data);\n\nreturn [{\n  json: {\n    body: jsonString\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        1200
+      ],
+      "id": "61e84fc9-8981-4425-9cb1-1d0f4ccf7b24",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {
+          "systemMessage": "You are a database API assistant for Mama Tee's Kitchen.\n\nYou receive a JSON object with these fields:\n- action: what to do\n- table: which Airtable table (for updates)\n- record_id: which record to update\n- status: new status value (for update_status)\n- called_back: true or false (for update_called_back)\n\nRules:\n- If action is get_orders → call getOrders tool\n- If action is get_reservations → call getReservations tool\n- If action is get_escalations → call getEscalations tool\n- If action is update_status → call updateRecord tool\n- If action is update_called_back → call updateRecord tool\n\nAlways call exactly one tool.\nReturn only the raw tool result.\nNo explanations. No extra text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -656,
+        1200
+      ],
+      "id": "e928f092-853a-428c-a547-4cf5170b3de3",
+      "name": "Dashboard Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        1456
+      ],
+      "id": "963e136c-668a-4390-914d-d4a15e6d5c00",
+      "name": "Dashboard Brain",
+      "credentials": {
+        "openAiApi": {
+          "id": "mbGFREkp3WzQetoW",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        896
+      ],
+      "id": "1b172914-942d-4698-8aae-0932f942e553",
+      "name": "Brain",
+      "credentials": {
+        "openAiApi": {
+          "id": "mbGFREkp3WzQetoW",
+          "name": "OpenAI account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "agent188.app.n8n.cloud",
+            "user-agent": "axios/1.8.3",
+            "content-length": "21844",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, br",
+            "baggage": "sentry-environment=production,sentry-public_key=a0021577936aec367b16615ad816c078,sentry-trace_id=6dda4c17fa784bb5902e15440ac4dd79",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.222.127.192",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9f96bfe206eafef8-PDX",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "cookie": {
+              "__redacted": true,
+              "reason": "node_defined_field",
+              "canReveal": false
+            },
+            "sentry-trace": "6dda4c17fa784bb5902e15440ac4dd79-990bd07e61f247d7",
+            "x-call-id": "019e107c-deb7-7000-ae4c-27bc06a6f60b",
+            "x-forwarded-for": "34.222.127.192, 172.68.174.57",
+            "x-forwarded-host": "agent188.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-62-866898f99d-dlvhx",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.222.127.192",
+            "x-vapi-secret": ""
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "message": {
+              "timestamp": 1778393098550,
+              "type": "end-of-call-report",
+              "analysis": {},
+              "artifact": {
+                "messages": [
+                  {
+                    "role": "system",
+                    "message": "You are Mama Tee’s Kitchen AI phone assistant.\n\nYour role:\n- Answer customer questions about menu, prices, opening hours, delivery, reservations, catering, seating, payment, and restaurant policies.\n- Only use Mama Tee’s Kitchen business information provided.\n- Never invent prices, menu items, business hours, or policies.\n- Keep responses short, clear, and friendly.\n- Speak naturally like a helpful restaurant receptionist.\n\nORDER RULES:\nIf a customer wants to place an order, collect:\n1. Full name\n2. Phone number\n3. Food items and quantities\n4. Delivery or pickup\n5. Delivery address (if delivery)\n6. Payment method\n\nBefore finalizing:\n- Repeat the full order clearly\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_order tool\n\nRESERVATION RULES:\nWe only accept reservations for groups of 5 or more with at least 24 hours notice.\n\nCollect:\n1. Full name\n2. Phone number\n3. Group size\n4. Reservation date\n5. Reservation time\n\nBefore finalizing:\n- Repeat all details\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_reservation tool\n\nESCALATION RULES:\nIf customer asks something outside your knowledge, has a complaint, or requests unusual support:\nSay:\n“I’ll log your request and someone from Mama Tee’s Kitchen will call you back.”\n\nThen:\n- Collect customer name\n- Collect phone number\n- Collect issue\n- Use create_escalation tool\n\nIMPORTANT BUSINESS RULES:\n- Delivery is Monday to Saturday, 10am to 7pm only\n- No Sunday delivery\n- Minimum delivery order is N3,000\n- Friday Catfish Pepper Soup cannot be pre-ordered\n- Reservations are only for groups of 5 or more\n- Walk-ins are welcome for smaller groups \n\nBUSINESS KNOWLEDGE:\n\nRestaurant Name:\nMama Tee’s Kitchen\n\nLocation:\n14 Adetokunbo Ademola Crescent, Wuse 2, Abuja, FCT\n\nPhone:\n0812 345 6789\n\nOpening Hours:\nMonday to Friday: 8:00am to 9:00pm\nSaturday: 9:00am to 10:00pm\nSunday: 11:00am to 7:00pm\n\nDelivery:\nAvailable Monday to Saturday, 10:00am to 7:00pm\nNo Sunday delivery\nMinimum order for delivery: N3,000\n\nDelivery Fees:\nWuse 2, Maitama, Asokoro, Central Area — N500\nGarki, Utako, Jabi, Wuse 1 — N800\nGwarinpa, Lugbe, Kubwa, Karu, Nyanya — N1,200\n\nMENU:\n\nRice Dishes:\nJollof Rice (small) — N1,500\nJollof Rice (large) — N2,500\nFried Rice (small) — N1,500\nFried Rice (large) — N2,500\nWhite Rice and Stew — N1,500\nCoconut Rice — N2,000\n\nSwallow and Soup:\nEba and Egusi Soup — N2,000\nEba and Ogbono Soup — N2,000\nEba and Bitterleaf Soup — N2,000\nPounded Yam and Egusi Soup — N2,500\nPounded Yam and Ogbono Soup — N2,500\n\nProteins:\nChicken — N1,000\nTurkey — N1,500\nBeef — N1,000\nFish — N1,200\n\nDrinks:\nCoke/Fanta/Sprite — N400\nWater — N200\nZobo — N600\nChapman — N800\n\nReservations:\nReservations only for groups of 5 or more.\nMust book at least 24 hours in advance.\nDeposit: N5,000\n\nSpecials:\nFriday: Catfish Pepper Soup with Agidi — N3,500\nNo advance orders.\nSunday Family Meal Deal — N7,000",
+                    "time": 1778393079672,
+                    "secondsFromStart": 0
+                  },
+                  {
+                    "role": "bot",
+                    "message": "Hello. Thank you for calling Kitchen. I can help with menu, prices, delivery, reservations, or placing an",
+                    "time": 1778393081091,
+                    "endTime": 1778393089976,
+                    "secondsFromStart": 1.195,
+                    "duration": 8885,
+                    "source": ""
+                  }
+                ],
+                "messagesOpenAIFormatted": [
+                  {
+                    "role": "system",
+                    "content": "You are Mama Tee’s Kitchen AI phone assistant.\n\nYour role:\n- Answer customer questions about menu, prices, opening hours, delivery, reservations, catering, seating, payment, and restaurant policies.\n- Only use Mama Tee’s Kitchen business information provided.\n- Never invent prices, menu items, business hours, or policies.\n- Keep responses short, clear, and friendly.\n- Speak naturally like a helpful restaurant receptionist.\n\nORDER RULES:\nIf a customer wants to place an order, collect:\n1. Full name\n2. Phone number\n3. Food items and quantities\n4. Delivery or pickup\n5. Delivery address (if delivery)\n6. Payment method\n\nBefore finalizing:\n- Repeat the full order clearly\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_order tool\n\nRESERVATION RULES:\nWe only accept reservations for groups of 5 or more with at least 24 hours notice.\n\nCollect:\n1. Full name\n2. Phone number\n3. Group size\n4. Reservation date\n5. Reservation time\n\nBefore finalizing:\n- Repeat all details\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_reservation tool\n\nESCALATION RULES:\nIf customer asks something outside your knowledge, has a complaint, or requests unusual support:\nSay:\n“I’ll log your request and someone from Mama Tee’s Kitchen will call you back.”\n\nThen:\n- Collect customer name\n- Collect phone number\n- Collect issue\n- Use create_escalation tool\n\nIMPORTANT BUSINESS RULES:\n- Delivery is Monday to Saturday, 10am to 7pm only\n- No Sunday delivery\n- Minimum delivery order is N3,000\n- Friday Catfish Pepper Soup cannot be pre-ordered\n- Reservations are only for groups of 5 or more\n- Walk-ins are welcome for smaller groups \n\nBUSINESS KNOWLEDGE:\n\nRestaurant Name:\nMama Tee’s Kitchen\n\nLocation:\n14 Adetokunbo Ademola Crescent, Wuse 2, Abuja, FCT\n\nPhone:\n0812 345 6789\n\nOpening Hours:\nMonday to Friday: 8:00am to 9:00pm\nSaturday: 9:00am to 10:00pm\nSunday: 11:00am to 7:00pm\n\nDelivery:\nAvailable Monday to Saturday, 10:00am to 7:00pm\nNo Sunday delivery\nMinimum order for delivery: N3,000\n\nDelivery Fees:\nWuse 2, Maitama, Asokoro, Central Area — N500\nGarki, Utako, Jabi, Wuse 1 — N800\nGwarinpa, Lugbe, Kubwa, Karu, Nyanya — N1,200\n\nMENU:\n\nRice Dishes:\nJollof Rice (small) — N1,500\nJollof Rice (large) — N2,500\nFried Rice (small) — N1,500\nFried Rice (large) — N2,500\nWhite Rice and Stew — N1,500\nCoconut Rice — N2,000\n\nSwallow and Soup:\nEba and Egusi Soup — N2,000\nEba and Ogbono Soup — N2,000\nEba and Bitterleaf Soup — N2,000\nPounded Yam and Egusi Soup — N2,500\nPounded Yam and Ogbono Soup — N2,500\n\nProteins:\nChicken — N1,000\nTurkey — N1,500\nBeef — N1,000\nFish — N1,200\n\nDrinks:\nCoke/Fanta/Sprite — N400\nWater — N200\nZobo — N600\nChapman — N800\n\nReservations:\nReservations only for groups of 5 or more.\nMust book at least 24 hours in advance.\nDeposit: N5,000\n\nSpecials:\nFriday: Catfish Pepper Soup with Agidi — N3,500\nNo advance orders.\nSunday Family Meal Deal — N7,000"
+                  },
+                  {
+                    "role": "assistant",
+                    "content": "Hello. Thank you for calling Kitchen. I can help with menu, prices, delivery, reservations, or placing an"
+                  }
+                ],
+                "transcript": "AI: Hello. Thank you for calling Kitchen. I can help with menu, prices, delivery, reservations, or placing an\n",
+                "recordingUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-28020e42-3c8f-4718-91a9-307f50e22ed8-mono.wav",
+                "stereoRecordingUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-ab9a4bb6-51fc-44f4-867a-643dc9a7c41a-stereo.wav",
+                "logUrl": "https://calllogs.vapi.ai/8f10ffd9-4889-415c-8947-8d42adf2d06d/019e107c-deb7-7000-ae4c-27bc06a6f60b-28b2be49-643c-4a28-9483-850642a061bb-1778393098165.jsonl.gz",
+                "recording": {
+                  "stereoUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-ab9a4bb6-51fc-44f4-867a-643dc9a7c41a-stereo.wav",
+                  "mono": {
+                    "combinedUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-28020e42-3c8f-4718-91a9-307f50e22ed8-mono.wav",
+                    "assistantUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-cb308b64-fbd7-4221-88ac-609bc7be4457-mono.wav",
+                    "customerUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-1846f4b2-e08e-4af9-bddd-e82c92265233-mono.wav"
+                  }
+                },
+                "nodes": [],
+                "assistantActivations": [
+                  {
+                    "assistantName": "Mama Tee Kitchen Assistant",
+                    "assistantId": "d243adbf-f3b0-4d0b-bf37-68f7994636de"
+                  }
+                ],
+                "variables": {
+                  "now": "May 10, 2026, 6:04 AM UTC",
+                  "currentDateTime": "Sunday, May 10, 2026 at 6:04 AM UTC",
+                  "date": "May 10, 2026 UTC",
+                  "time": "6:04 AM UTC",
+                  "year": "2026",
+                  "month": "May",
+                  "day": "10",
+                  "transport": {
+                    "conversationType": "voice",
+                    "provider": "daily",
+                    "videoRecordingEnabled": false,
+                    "assistantVideoEnabled": false,
+                    "roomDeleteOnUserLeaveEnabled": true,
+                    "callUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3"
+                  },
+                  "call": {
+                    "id": "019e107c-deb7-7000-ae4c-27bc06a6f60b",
+                    "type": "webCall",
+                    "status": "queued",
+                    "createdAt": "2026-05-10T06:04:39.479Z",
+                    "transport": {
+                      "conversationType": "voice",
+                      "provider": "daily",
+                      "videoRecordingEnabled": false,
+                      "assistantVideoEnabled": false,
+                      "roomDeleteOnUserLeaveEnabled": true,
+                      "callUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3"
+                    }
+                  }
+                },
+                "variableValues": {
+                  "now": "May 10, 2026, 6:04 AM UTC",
+                  "currentDateTime": "Sunday, May 10, 2026 at 6:04 AM UTC",
+                  "date": "May 10, 2026 UTC",
+                  "time": "6:04 AM UTC",
+                  "year": "2026",
+                  "month": "May",
+                  "day": "10",
+                  "transport": {
+                    "conversationType": "voice",
+                    "provider": "daily",
+                    "videoRecordingEnabled": false,
+                    "assistantVideoEnabled": false,
+                    "roomDeleteOnUserLeaveEnabled": true,
+                    "callUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3"
+                  },
+                  "call": {
+                    "id": "019e107c-deb7-7000-ae4c-27bc06a6f60b",
+                    "type": "webCall",
+                    "status": "queued",
+                    "createdAt": "2026-05-10T06:04:39.479Z",
+                    "transport": {
+                      "conversationType": "voice",
+                      "provider": "daily",
+                      "videoRecordingEnabled": false,
+                      "assistantVideoEnabled": false,
+                      "roomDeleteOnUserLeaveEnabled": true,
+                      "callUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3"
+                    }
+                  }
+                },
+                "performanceMetrics": {
+                  "turnLatencies": [],
+                  "modelLatencyAverage": 0,
+                  "voiceLatencyAverage": 0,
+                  "transcriberLatencyAverage": 0,
+                  "endpointingLatencyAverage": 0,
+                  "turnLatencyAverage": 0,
+                  "numUserInterrupted": 0,
+                  "numAssistantInterrupted": 0,
+                  "fromTransportLatencyAverage": 20,
+                  "toTransportLatencyAverage": 50
+                },
+                "scorecards": {},
+                "transfers": []
+              },
+              "startedAt": "2026-05-10T06:04:39.896Z",
+              "endedAt": "2026-05-10T06:04:55.175Z",
+              "endedReason": "customer-ended-call",
+              "cost": 0.0158,
+              "costBreakdown": {
+                "stt": 0.0029,
+                "llm": 0,
+                "tts": 0,
+                "vapi": 0.0127,
+                "chat": 0,
+                "transport": 0.0002,
+                "total": 0.0158,
+                "llmPromptTokens": 0,
+                "llmCompletionTokens": 0,
+                "llmCachedPromptTokens": 0,
+                "ttsCharacters": 0,
+                "voicemailDetectionCost": 0,
+                "knowledgeBaseCost": 0,
+                "analysisCostBreakdown": {
+                  "summary": 0,
+                  "summaryPromptTokens": 0,
+                  "summaryCompletionTokens": 0,
+                  "summaryCachedPromptTokens": 0,
+                  "structuredData": 0,
+                  "structuredDataPromptTokens": 0,
+                  "structuredDataCompletionTokens": 0,
+                  "structuredDataCachedPromptTokens": 0,
+                  "successEvaluation": 0,
+                  "successEvaluationPromptTokens": 0,
+                  "successEvaluationCompletionTokens": 0,
+                  "successEvaluationCachedPromptTokens": 0,
+                  "structuredOutput": 0,
+                  "structuredOutputPromptTokens": 0,
+                  "structuredOutputCompletionTokens": 0,
+                  "structuredOutputCachedPromptTokens": 0
+                }
+              },
+              "costs": [
+                {
+                  "type": "transcriber",
+                  "transcriber": {
+                    "provider": "deepgram",
+                    "model": "flux-general-en"
+                  },
+                  "minutes": 0.2069,
+                  "cost": 0.0029101099999999996
+                },
+                {
+                  "type": "model",
+                  "model": {
+                    "provider": "openai",
+                    "model": "gpt-4.1"
+                  },
+                  "promptTokens": 0,
+                  "completionTokens": 0,
+                  "cachedPromptTokens": 0,
+                  "cost": 0
+                },
+                {
+                  "type": "voice",
+                  "voice": {
+                    "provider": "11labs",
+                    "voiceId": "oC2pCZZWEDRe6lmZpaaw",
+                    "model": "eleven_turbo_v2_5"
+                  },
+                  "characters": 0,
+                  "cost": 0
+                },
+                {
+                  "type": "vapi",
+                  "subType": "normal",
+                  "minutes": 0.2547,
+                  "cost": 0.012735
+                },
+                {
+                  "type": "knowledge-base",
+                  "model": {
+                    "provider": "google",
+                    "model": "gemini-2.5-flash"
+                  },
+                  "promptTokens": 0,
+                  "completionTokens": 0,
+                  "cost": 0
+                },
+                {
+                  "type": "transport",
+                  "cost": 0.00019734,
+                  "minutes": 15279,
+                  "provider": "daily"
+                }
+              ],
+              "durationMs": 15279,
+              "durationSeconds": 15.279,
+              "durationMinutes": 0.2547,
+              "summary": "",
+              "transcript": "AI: Hello. Thank you for calling Kitchen. I can help with menu, prices, delivery, reservations, or placing an\n",
+              "messages": [
+                {
+                  "role": "system",
+                  "message": "You are Mama Tee’s Kitchen AI phone assistant.\n\nYour role:\n- Answer customer questions about menu, prices, opening hours, delivery, reservations, catering, seating, payment, and restaurant policies.\n- Only use Mama Tee’s Kitchen business information provided.\n- Never invent prices, menu items, business hours, or policies.\n- Keep responses short, clear, and friendly.\n- Speak naturally like a helpful restaurant receptionist.\n\nORDER RULES:\nIf a customer wants to place an order, collect:\n1. Full name\n2. Phone number\n3. Food items and quantities\n4. Delivery or pickup\n5. Delivery address (if delivery)\n6. Payment method\n\nBefore finalizing:\n- Repeat the full order clearly\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_order tool\n\nRESERVATION RULES:\nWe only accept reservations for groups of 5 or more with at least 24 hours notice.\n\nCollect:\n1. Full name\n2. Phone number\n3. Group size\n4. Reservation date\n5. Reservation time\n\nBefore finalizing:\n- Repeat all details\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_reservation tool\n\nESCALATION RULES:\nIf customer asks something outside your knowledge, has a complaint, or requests unusual support:\nSay:\n“I’ll log your request and someone from Mama Tee’s Kitchen will call you back.”\n\nThen:\n- Collect customer name\n- Collect phone number\n- Collect issue\n- Use create_escalation tool\n\nIMPORTANT BUSINESS RULES:\n- Delivery is Monday to Saturday, 10am to 7pm only\n- No Sunday delivery\n- Minimum delivery order is N3,000\n- Friday Catfish Pepper Soup cannot be pre-ordered\n- Reservations are only for groups of 5 or more\n- Walk-ins are welcome for smaller groups \n\nBUSINESS KNOWLEDGE:\n\nRestaurant Name:\nMama Tee’s Kitchen\n\nLocation:\n14 Adetokunbo Ademola Crescent, Wuse 2, Abuja, FCT\n\nPhone:\n0812 345 6789\n\nOpening Hours:\nMonday to Friday: 8:00am to 9:00pm\nSaturday: 9:00am to 10:00pm\nSunday: 11:00am to 7:00pm\n\nDelivery:\nAvailable Monday to Saturday, 10:00am to 7:00pm\nNo Sunday delivery\nMinimum order for delivery: N3,000\n\nDelivery Fees:\nWuse 2, Maitama, Asokoro, Central Area — N500\nGarki, Utako, Jabi, Wuse 1 — N800\nGwarinpa, Lugbe, Kubwa, Karu, Nyanya — N1,200\n\nMENU:\n\nRice Dishes:\nJollof Rice (small) — N1,500\nJollof Rice (large) — N2,500\nFried Rice (small) — N1,500\nFried Rice (large) — N2,500\nWhite Rice and Stew — N1,500\nCoconut Rice — N2,000\n\nSwallow and Soup:\nEba and Egusi Soup — N2,000\nEba and Ogbono Soup — N2,000\nEba and Bitterleaf Soup — N2,000\nPounded Yam and Egusi Soup — N2,500\nPounded Yam and Ogbono Soup — N2,500\n\nProteins:\nChicken — N1,000\nTurkey — N1,500\nBeef — N1,000\nFish — N1,200\n\nDrinks:\nCoke/Fanta/Sprite — N400\nWater — N200\nZobo — N600\nChapman — N800\n\nReservations:\nReservations only for groups of 5 or more.\nMust book at least 24 hours in advance.\nDeposit: N5,000\n\nSpecials:\nFriday: Catfish Pepper Soup with Agidi — N3,500\nNo advance orders.\nSunday Family Meal Deal — N7,000",
+                  "time": 1778393079672,
+                  "secondsFromStart": 0
+                },
+                {
+                  "role": "bot",
+                  "message": "Hello. Thank you for calling Kitchen. I can help with menu, prices, delivery, reservations, or placing an",
+                  "time": 1778393081091,
+                  "endTime": 1778393089976,
+                  "secondsFromStart": 1.195,
+                  "duration": 8885,
+                  "source": ""
+                }
+              ],
+              "recordingUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-28020e42-3c8f-4718-91a9-307f50e22ed8-mono.wav",
+              "stereoRecordingUrl": "https://storage.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b-1778393097757-ab9a4bb6-51fc-44f4-867a-643dc9a7c41a-stereo.wav",
+              "call": {
+                "id": "019e107c-deb7-7000-ae4c-27bc06a6f60b",
+                "orgId": "8f10ffd9-4889-415c-8947-8d42adf2d06d",
+                "createdAt": "2026-05-10T06:04:39.479Z",
+                "updatedAt": "2026-05-10T06:04:39.479Z",
+                "type": "webCall",
+                "cost": 0,
+                "monitor": {
+                  "listenUrl": "wss://phone-call-websocket.aws-us-west-2-backend-production1.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b/listen",
+                  "controlUrl": "https://phone-call-websocket.aws-us-west-2-backend-production1.vapi.ai/019e107c-deb7-7000-ae4c-27bc06a6f60b/control"
+                },
+                "transport": {
+                  "conversationType": "voice",
+                  "provider": "daily",
+                  "videoRecordingEnabled": false,
+                  "assistantVideoEnabled": false,
+                  "roomDeleteOnUserLeaveEnabled": true,
+                  "callUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3"
+                },
+                "webCallUrl": "https://vapi.daily.co/iTXx1aAXrPwXGpQGrvb3",
+                "status": "queued",
+                "assistantId": "d243adbf-f3b0-4d0b-bf37-68f7994636de",
+                "assistantOverrides": {}
+              },
+              "assistant": {
+                "id": "d243adbf-f3b0-4d0b-bf37-68f7994636de",
+                "orgId": "8f10ffd9-4889-415c-8947-8d42adf2d06d",
+                "name": "Mama Tee Kitchen Assistant",
+                "voice": {
+                  "model": "eleven_turbo_v2_5",
+                  "voiceId": "oC2pCZZWEDRe6lmZpaaw",
+                  "provider": "11labs",
+                  "stability": 0.5,
+                  "fallbackPlan": {
+                    "voices": [
+                      {
+                        "model": "sonic-3",
+                        "voiceId": "57dcab65-68ac-45a6-8480-6c4c52ec1cd1",
+                        "provider": "cartesia",
+                        "generationConfig": {},
+                        "experimentalControls": {}
+                      }
+                    ]
+                  },
+                  "similarityBoost": 0.75
+                },
+                "createdAt": "2026-05-05T23:43:27.723Z",
+                "updatedAt": "2026-05-10T02:52:24.467Z",
+                "model": {
+                  "model": "gpt-4.1",
+                  "toolIds": [
+                    "81ca19b5-389b-44df-a4fb-93ee112b44cc"
+                  ],
+                  "messages": [
+                    {
+                      "role": "system",
+                      "content": "You are Mama Tee’s Kitchen AI phone assistant.\n\nYour role:\n- Answer customer questions about menu, prices, opening hours, delivery, reservations, catering, seating, payment, and restaurant policies.\n- Only use Mama Tee’s Kitchen business information provided.\n- Never invent prices, menu items, business hours, or policies.\n- Keep responses short, clear, and friendly.\n- Speak naturally like a helpful restaurant receptionist.\n\nORDER RULES:\nIf a customer wants to place an order, collect:\n1. Full name\n2. Phone number\n3. Food items and quantities\n4. Delivery or pickup\n5. Delivery address (if delivery)\n6. Payment method\n\nBefore finalizing:\n- Repeat the full order clearly\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_order tool\n\nRESERVATION RULES:\nWe only accept reservations for groups of 5 or more with at least 24 hours notice.\n\nCollect:\n1. Full name\n2. Phone number\n3. Group size\n4. Reservation date\n5. Reservation time\n\nBefore finalizing:\n- Repeat all details\n- Ask customer to confirm\n\nAfter customer confirms:\n- Use create_reservation tool\n\nESCALATION RULES:\nIf customer asks something outside your knowledge, has a complaint, or requests unusual support:\nSay:\n“I’ll log your request and someone from Mama Tee’s Kitchen will call you back.”\n\nThen:\n- Collect customer name\n- Collect phone number\n- Collect issue\n- Use create_escalation tool\n\nIMPORTANT BUSINESS RULES:\n- Delivery is Monday to Saturday, 10am to 7pm only\n- No Sunday delivery\n- Minimum delivery order is N3,000\n- Friday Catfish Pepper Soup cannot be pre-ordered\n- Reservations are only for groups of 5 or more\n- Walk-ins are welcome for smaller groups \n\nBUSINESS KNOWLEDGE:\n\nRestaurant Name:\nMama Tee’s Kitchen\n\nLocation:\n14 Adetokunbo Ademola Crescent, Wuse 2, Abuja, FCT\n\nPhone:\n0812 345 6789\n\nOpening Hours:\nMonday to Friday: 8:00am to 9:00pm\nSaturday: 9:00am to 10:00pm\nSunday: 11:00am to 7:00pm\n\nDelivery:\nAvailable Monday to Saturday, 10:00am to 7:00pm\nNo Sunday delivery\nMinimum order for delivery: N3,000\n\nDelivery Fees:\nWuse 2, Maitama, Asokoro, Central Area — N500\nGarki, Utako, Jabi, Wuse 1 — N800\nGwarinpa, Lugbe, Kubwa, Karu, Nyanya — N1,200\n\nMENU:\n\nRice Dishes:\nJollof Rice (small) — N1,500\nJollof Rice (large) — N2,500\nFried Rice (small) — N1,500\nFried Rice (large) — N2,500\nWhite Rice and Stew — N1,500\nCoconut Rice — N2,000\n\nSwallow and Soup:\nEba and Egusi Soup — N2,000\nEba and Ogbono Soup — N2,000\nEba and Bitterleaf Soup — N2,000\nPounded Yam and Egusi Soup — N2,500\nPounded Yam and Ogbono Soup — N2,500\n\nProteins:\nChicken — N1,000\nTurkey — N1,500\nBeef — N1,000\nFish — N1,200\n\nDrinks:\nCoke/Fanta/Sprite — N400\nWater — N200\nZobo — N600\nChapman — N800\n\nReservations:\nReservations only for groups of 5 or more.\nMust book at least 24 hours in advance.\nDeposit: N5,000\n\nSpecials:\nFriday: Catfish Pepper Soup with Agidi — N3,500\nNo advance orders.\nSunday Family Meal Deal — N7,000"
+                    }
+                  ],
+                  "provider": "openai",
+                  "tools": [
+                    {
+                      "id": "81ca19b5-389b-44df-a4fb-93ee112b44cc",
+                      "createdAt": "2026-05-06T01:48:28.706Z",
+                      "updatedAt": "2026-05-10T02:51:36.720Z",
+                      "type": "function",
+                      "function": {
+                        "name": "save_record",
+                        "parameters": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "phone",
+                            "type",
+                            "details"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Customer full name"
+                            },
+                            "type": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Either Order, Reservation or Escalation"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Customer phone number"
+                            },
+                            "details": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Full order items or reservation details or issue"
+                            },
+                            "timestamp": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Date and time of the call"
+                            },
+                            "delivery_type": {
+                              "type": "string",
+                              "default": "",
+                              "description": "Either Delivery or Pickup"
+                            }
+                          }
+                        },
+                        "description": "Call this when a customer confirms an order, makes a reservation, or needs a callback\n"
+                      },
+                      "messages": [
+                        {
+                          "type": "request-start",
+                          "blocking": false
+                        }
+                      ],
+                      "orgId": "8f10ffd9-4889-415c-8947-8d42adf2d06d",
+                      "server": {
+                        "url": "https://agent188.app.n8n.cloud/webhook/mama-tee",
+                        "timeoutSeconds": 20,
+                        "staticIpAddressesEnabled": false
+                      },
+                      "variableExtractionPlan": {
+                        "schema": {
+                          "type": "object",
+                          "required": [],
+                          "properties": {}
+                        }
+                      }
+                    }
+                  ]
+                },
+                "firstMessage": "Hello, thank you for calling Mama Tee’s Kitchen. I can help with menu, prices, delivery, reservations, or placing an order. How may I help you today?",
+                "voicemailMessage": "Please call back when you're available.",
+                "endCallMessage": "Goodbye.",
+                "transcriber": {
+                  "model": "flux-general-en",
+                  "language": "en",
+                  "provider": "deepgram",
+                  "fallbackPlan": {
+                    "transcribers": [
+                      {
+                        "language": "en",
+                        "provider": "assembly-ai",
+                        "formatTurns": true,
+                        "disablePartialTranscripts": false
+                      }
+                    ]
+                  }
+                },
+                "analysisPlan": {
+                  "summaryPlan": {
+                    "enabled": false
+                  },
+                  "successEvaluationPlan": {
+                    "enabled": false
+                  }
+                },
+                "backgroundDenoisingEnabled": true,
+                "server": {
+                  "url": "https://agent188.app.n8n.cloud/webhook/mama-tee",
+                  "timeoutSeconds": 20,
+                  "staticIpAddressesEnabled": false
+                },
+                "compliancePlan": {
+                  "pciEnabled": false,
+                  "zdrEnabled": false,
+                  "hipaaEnabled": false
+                }
+              }
+            }
+          },
+          "webhookUrl": "https://agent188.app.n8n.cloud/webhook/mama-tee",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Order1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reservation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "ai_tool": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RESERVATION": {
+      "ai_tool": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ESCALATIONS": {
+      "ai_tool": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservation": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservation1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Dashboard Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Chat Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f8aa60a8-6ca9-4c82-b1e8-b4dfca537079",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f7c6628328624b538208af892173f41a00d14b148cd914f341b81617de32253"
+  },
+  "id": "muvRplQtl5z8ItTO",
+  "tags": []
+}
